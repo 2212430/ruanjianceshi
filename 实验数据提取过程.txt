@@ -1,0 +1,23 @@
+2026.06.03
+JMeter基准压测
+GET:46ms/or
+GET/category : 0.7ms/次
+GET/ basket : 10 ms/次
+GET | customer-orders: 3ms/次
+00:40采集基线数据
+01:36注入延迟故障delay
+delay (front-end, 300ms 100ms抖动)
+持续2min
+01:38delay结束，注入CPU无力故障stress
+stress(orders.CPU.满载85%)
+持续15mm
+01:51注入Pod杀死故障podskill
+podkill(cataloque,每5分钟杀 pod)
+强制终止.持续20mm.
+01:53 Stress故障结束
+02:11 podkil故障结束
+02:40系统完全恢复
+02:41注入单stress故障
+stress(ordens CPU满载&5%)
+持续15mm
+02:55 stress结束

@@ -1,0 +1,29 @@
+# Word / Office 临时文件
+~$*
+*.tmp
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+
+# 测试与覆盖率
+.pytest_cache/
+htmlcov*/
+.coverage
+coverage.xml
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+Thumbs.db
+Desktop.ini
+
+# 大体积中间产物（保留原始日志文本可按需删除此行）
+# microservices-demo/OneLogReplicationPackage/OneLog_原始日志.txt

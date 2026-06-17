@@ -1,0 +1,375 @@
+%!TEX program = xelatex
+\documentclass[a4paper,12pt]{report}
+\usepackage{indentfirst}
+\usepackage{ctex}
+\usepackage{times}
+\usepackage{graphicx,float}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\usepackage{wrapfig}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{fontspec,xunicode,xltxtra}
+\usepackage{titlesec}
+\usepackage{titletoc}
+\usepackage[titletoc]{appendix}
+\usepackage[top=30mm,bottom=30mm,left=20mm,right=20mm]{geometry}
+\usepackage{cite}
+\usepackage{listings}
+\usepackage[framed,numbered,autolinebreaks,useliterate]{mcode}
+
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip = 0pt plus 1pt minus 0.1pt
+
+% 代码 listings 设置（Python）
+\lstset{
+    language=Python,
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    frame=single,
+    numbers=left,
+    numberstyle=\tiny,
+    keywordstyle=\color{blue},
+    commentstyle=\color{gray},
+    showstringspaces=false
+}
+
+% 图片目录（请将覆盖率截图放入 figure 文件夹）
+\graphicspath{{figure/}{./figure/}}
+
+%---------------------------------------------------------------------
+%	页眉页脚设置
+%---------------------------------------------------------------------
+\fancypagestyle{plain}{
+    \pagestyle{fancy}
+}
+\pagestyle{fancy}
+\lhead{\kaishu~``软件测试与维护''实验报告~}
+\rhead{\kaishu~~实验4}
+\cfoot{\thepage}
+
+%---------------------------------------------------------------------
+%	章节标题设置
+%---------------------------------------------------------------------
+\titleformat{\chapter}{\centering\zihao{-1}\heiti}{实验\chinese{chapter}}{1em}{}
+\titlespacing{\chapter}{0pt}{*0}{*6}
+
+\renewcommand{\abstractname}{\zihao{-3} 摘\quad 要}
+\renewcommand{\bibname}{\zihao{2}{\hspace{\fill}参\hspace{0.5em}考\hspace{0.5em}文\hspace{0.5em}献\hspace{\fill}}}
+
+\makeatletter
+\def\@cite#1#2{\textsuperscript{[{#1\if@tempswa , #2\fi}]}}
+\makeatother
+
+\titlecontents{chapter}[0em]{\songti\zihao{-4}}{\thecontentslabel\ }{}
+{\hspace{.5em}\titlerule*[4pt]{$\cdot$}\contentspage}
+\titlecontents{section}[2em]{\vspace{0.1\baselineskip}\songti\zihao{-4}}{\thecontentslabel\ }{}
+{\hspace{.5em}\titlerule*[4pt]{$\cdot$}\contentspage}
+\titlecontents{subsection}[4em]{\vspace{0.1\baselineskip}\songti\zihao{-4}}{\thecontentslabel\ }{}
+{\hspace{.5em}\titlerule*[4pt]{$\cdot$}\contentspage}
+
+\renewcommand\thesection{\arabic{section}}
+\renewcommand\thesubsection{\arabic{section}.\arabic{subsection}}
+
+% 图片占位：文件不存在时显示提示框，避免编译失败
+\newcommand{\safeincludegraphics}[2][width=12cm]{%
+    \IfFileExists{#2}{%
+        \includegraphics[#1]{#2}%
+    }{%
+        \fbox{\parbox{0.92\textwidth}{\centering\kaishu 图片缺失：请将截图保存为\\ \texttt{#2}\\ 后重新编译}}%
+    }%
+}
+
+\begin{document}
+
+%---------------------------------------------------------------------
+%	封面
+%---------------------------------------------------------------------
+\begin{titlepage}
+    \begin{center}
+        \IfFileExists{figure/nankai.jpg}{%
+            \includegraphics[width=1.0\textwidth]{figure/nankai.jpg}%
+        }{%
+            \IfFileExists{figure//nankai.jpg}{%
+                \includegraphics[width=1.0\textwidth]{figure//nankai.jpg}%
+            }{%
+                \vspace{20mm}
+                {\zihao{2}\heiti （请将校徽图片置于 figure/nankai.jpg）}%
+            }%
+        }\\
+        \vspace{50mm}
+        \textbf{\zihao{1}\heiti{ 《软件测试与维护》实验报告}}\\[1cm]
+        \textbf{\zihao{2}\heiti{ (2026\textasciitilde2027学年第一学期)}}\\[1cm]
+        \vspace{\fill}
+        \setlength{\extrarowheight}{2mm}
+        {\songti\zihao{3}
+        \begin{tabular}{rl}
+            {\makebox[4\ccwd][s]{实验名称：}}& ~\kaishu 白盒测试\\
+            {\makebox[4\ccwd][s]{学\qquad 院：}}& ~\kaishu 软件学院\\
+            {\makebox[4\ccwd][s]{姓\qquad 名：}}& ~\kaishu 程立兴\\
+            {\makebox[4\ccwd][s]{学\qquad 号：}}& ~\kaishu 2212430 \\
+            {\makebox[4\ccwd][s]{指导老师：}} & ~\kaishu 张圣林\\
+        \end{tabular}
+        }\\[2cm]
+        \vspace{\fill}
+        \zihao{4}
+        \today
+    \end{center}
+\end{titlepage}
+
+\tableofcontents
+
+%---------------------------------------------------------------------
+%  正文
+%---------------------------------------------------------------------
+\chapter*{实验4：白盒测试}
+\setcounter{page}{1}
+\begin{spacing}{1.5}
+\songti\zihao{-4}
+
+\section{实验目的}
+
+白盒测试（White-box Testing）也称结构测试或逻辑驱动测试。测试人员需要了解程序的内部结构、控制流和数据流，根据源代码设计测试用例，使程序中的每条语句、每个分支、每个条件判断和每条执行路径都尽可能被执行到。
+
+白盒测试常用的覆盖标准包括：语句覆盖、分支覆盖、条件覆盖和路径覆盖。本次实验的具体目标如下：
+\begin{enumerate}
+    \item 使用 \textbf{pytest} 框架编写、组织并执行单元测试；
+    \item 使用 \textbf{pytest-cov} 插件统计代码覆盖率，生成 HTML 覆盖率报告；
+    \item 使用 \textbf{pytest-mock} 模拟外部 HTTP 依赖，实现隔离测试；
+    \item 针对 \texttt{todo\_list.py}、\texttt{weather\_service.py} 及 Mock 示例 \texttt{data\_processor.py} 设计用例，覆盖正常路径、异常路径和边界条件；
+    \item 根据覆盖率报告分析测试充分性，理解白盒测试对软件质量保障的作用。
+\end{enumerate}
+
+\section{实验环境}
+
+\subsection{硬件与系统环境}
+操作系统：Windows 10；处理器架构：x64。
+
+\subsection{软件与工具版本}
+\begin{table}[htbp]
+    \centering
+    \caption{实验环境与工具版本}
+    \label{tab:env}
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{lll}
+        \toprule
+        \textbf{工具/库} & \textbf{版本} & \textbf{用途} \\
+        \midrule
+        Python & 3.13.3 & 运行被测程序与测试脚本 \\
+        pytest & 9.0.3 & 单元测试框架 \\
+        pytest-cov & 7.1.0 & 覆盖率统计插件 \\
+        pytest-mock & 3.15.1 & Mock 外部依赖 \\
+        coverage & 7.14.1 & 底层覆盖率引擎 \\
+        requests & 2.34.2 & HTTP 请求库 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+环境安装命令：
+\begin{lstlisting}
+pip install pytest pytest-cov pytest-mock requests
+\end{lstlisting}
+
+\subsection{项目结构}
+项目主要文件包括：\texttt{todo\_list.py}、\texttt{test\_todo\_list.py}、\texttt{calculator.py}、\texttt{data\_processor.py}、\texttt{test\_data\_processor.py}、\texttt{weather\_service.py}、\texttt{test\_weather\_service.py}。
+
+\section{实验内容及原理}
+
+本实验分为 \textbf{Pytest 单元测试实验} 和 \textbf{Mock 实验} 两部分。
+
+\subsection{Pytest 实验：TodoList 单元测试}
+
+\texttt{todo\_list.py} 实现 \texttt{Todo}（单个任务）与 \texttt{TodoList}（任务列表）类，支持添加、删除、标记完成及字符串格式化输出。关键逻辑包括空任务名校验、任务不存在时抛出 \texttt{ValueError}，以及 Completed/Pending 两种状态的 \texttt{\_\_str\_\_} 分支。
+
+在 \texttt{test\_todo\_list.py} 中使用 \texttt{@pytest.fixture} 提供 \texttt{TodoList} 实例，将测试分为 \texttt{TestTodo} 与 \texttt{TestTodoList} 两类，对正常功能使用 \texttt{assert} 断言，对异常分支使用 \texttt{pytest.raises} 验证。
+
+\subsection{Mock 实验：DataProcessor 示例}
+
+\texttt{data\_processor.py} 通过 \texttt{requests.get} 从 URL 获取数据列表，调用 \texttt{Calculator.add()} 累加求和。\texttt{test\_data\_processor.py} 使用 \texttt{mocker.patch('data\_processor.requests.get')} 模拟网络请求，避免真实 HTTP 调用。成功场景返回 \texttt{[1,2,3,4]} 时期望结果为 10；失败场景返回 404 时期望抛出 \texttt{ConnectionError}。
+
+\subsection{Mock 实验：WeatherService 测试目标}
+
+\texttt{weather\_service.py} 的 \texttt{WeatherService} 类依赖外部天气 API。\texttt{fetch\_weather\_data} 负责 HTTP 请求与状态码检查；\texttt{get\_weather\_summary} 解析 JSON 中的温度与湿度。测试时 Mock \texttt{requests.get}，分别验证成功、HTTP 失败及数据格式错误（\texttt{ValueError}）等路径。
+
+\section{测试过程}
+
+\subsection{测试用例设计原则}
+\begin{enumerate}
+    \item \textbf{正常路径}：验证合法输入下的正确行为；
+    \item \textbf{边界条件}：空字符串、空列表、任务不存在等；
+    \item \textbf{异常路径}：使用 \texttt{pytest.raises} 验证异常类型与信息；
+    \item \textbf{分支覆盖}：确保 \texttt{if/else}、循环及异常处理分支均被触发。
+\end{enumerate}
+
+\subsection{TodoList 测试用例}
+
+共 15 个测试用例，见表~\ref{tab:todo-list-cases}。
+
+\begin{table}[htbp]
+    \centering
+    \caption{TodoList 测试用例设计}
+    \label{tab:todo-list-cases}
+    \renewcommand{\arraystretch}{1.15}
+    \small
+    \begin{tabular}{>{\raggedright\arraybackslash}p{5.2cm} p{7.8cm}}
+        \toprule
+        \textbf{测试用例} & \textbf{覆盖路径/场景} \\
+        \midrule
+        \texttt{test\_init\_default\_not\_completed} & Todo 默认未完成 \\
+        \texttt{test\_init\_with\_completed\_true} & Todo 初始化为已完成 \\
+        \texttt{test\_mark\_completed} & 标记完成分支 \\
+        \texttt{test\_str\_pending} / \texttt{test\_str\_completed} & \texttt{\_\_str\_\_} 两分支 \\
+        \texttt{test\_add\_task\_success} & 正常添加任务 \\
+        \texttt{test\_add\_task\_empty\_name\_raises} & 空名抛出 \texttt{ValueError} \\
+        \texttt{test\_remove\_task\_success} & 找到任务并删除 \\
+        \texttt{test\_remove\_task\_not\_found\_raises} & 未找到任务 \\
+        \texttt{test\_remove\_task\_from\_empty\_list\_raises} & 空列表删除 \\
+        \texttt{test\_mark\_task\_completed\_success} & 标记完成成功 \\
+        \texttt{test\_mark\_task\_completed\_not\_found\_raises} & 标记不存在任务 \\
+        \texttt{test\_get\_all\_tasks\_empty} & 空列表返回 \\
+        \texttt{test\_get\_all\_tasks\_with\_pending\_and\_completed} & 混合状态列表 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{DataProcessor Mock 测试用例}
+
+共 2 个测试用例，见表~\ref{tab:data-processor-cases}。
+
+\begin{table}[htbp]
+    \centering
+    \caption{DataProcessor Mock 测试用例设计}
+    \label{tab:data-processor-cases}
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{>{\raggedright\arraybackslash}p{4cm} p{4.2cm} p{4.5cm}}
+        \toprule
+        \textbf{测试用例} & \textbf{Mock 场景} & \textbf{预期结果} \\
+        \midrule
+        \texttt{test\_process\_data\_success} &
+            \texttt{status\_code=200}，\texttt{[1,2,3,4]} &
+            \texttt{result==10} \\
+        \texttt{test\_process\_data\_failure} &
+            \texttt{status\_code=404} &
+            \texttt{ConnectionError} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{WeatherService Mock 测试用例}
+
+共 5 个测试用例，见表~\ref{tab:weather-service-cases}。
+
+\begin{table}[htbp]
+    \centering
+    \caption{WeatherService Mock 测试用例设计}
+    \label{tab:weather-service-cases}
+    \renewcommand{\arraystretch}{1.15}
+    \footnotesize
+    \begin{tabular}{>{\raggedright\arraybackslash}p{4.5cm} p{2.5cm} p{3cm} p{3cm}}
+        \toprule
+        \textbf{测试用例} & \textbf{覆盖方法} & \textbf{Mock 场景} & \textbf{预期结果} \\
+        \midrule
+        \texttt{test\_fetch\_weather\_data\_success} & \texttt{fetch\_weather\_data} & 200+正常JSON & 返回JSON \\
+        \texttt{test\_fetch\_weather\_data\_failure} & \texttt{fetch\_weather\_data} & 404 & \texttt{ConnectionError} \\
+        \texttt{test\_get\_weather\_summary\_success} & \texttt{get\_weather\_summary} & 200+含current & 返回摘要 \\
+        \texttt{test\_get\_weather\_summary\_failure} & \texttt{get\_weather\_summary} & 404 & \texttt{ConnectionError} \\
+        \texttt{test\_get\_weather\_summary\_invalid\_data\_format} & \texttt{get\_weather\_summary} & 缺current & \texttt{ValueError} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{运行测试与生成覆盖率报告}
+
+运行测试：
+\begin{lstlisting}
+python -m pytest test_todo_list.py -v
+python -m pytest test_data_processor.py -v
+python -m pytest test_weather_service.py -v
+\end{lstlisting}
+
+生成\textbf{被测源码}覆盖率 HTML 报告（推荐写入实验报告）：
+\begin{lstlisting}
+python -m pytest test_todo_list.py --cov=todo_list --cov-report=html:htmlcov_todo_source -v
+python -m pytest test_data_processor.py --cov=data_processor --cov-report=html:htmlcov_source -v
+python -m pytest test_weather_service.py --cov=weather_service --cov-report=html:htmlcov_weather_source -v
+\end{lstlisting}
+
+说明：实验文档示例命令 \texttt{--cov=test\_data\_processor} 统计的是\textbf{测试文件}覆盖率；本报告采用 \texttt{--cov=被测模块名} 统计\textbf{源码}覆盖率，更能反映白盒测试效果。
+
+\section{实验结果}
+
+\subsection{测试执行结果}
+
+\begin{table}[htbp]
+    \centering
+    \caption{测试执行结果汇总}
+    \label{tab:result}
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{lcccc}
+        \toprule
+        \textbf{模块} & \textbf{用例数} & \textbf{通过} & \textbf{失败} & \textbf{源码覆盖率} \\
+        \midrule
+        TodoList & 15 & 15 & 0 & 100\% \\
+        DataProcessor & 2 & 2 & 0 & 100\% \\
+        WeatherService & 5 & 5 & 0 & 100\% \\
+        \textbf{合计} & \textbf{22} & \textbf{22} & \textbf{0} & --- \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{覆盖率分析}
+
+三个被测模块语句覆盖率均为 \textbf{100\%}，未发现未覆盖语句：
+\begin{itemize}
+    \item \texttt{todo\_list.py}：覆盖 Todo/\texttt{TodoList} 全部正常与异常分支；
+    \item \texttt{data\_processor.py}：覆盖 HTTP 成功与 \texttt{ConnectionError} 路径；
+    \item \texttt{weather\_service.py}：覆盖 \texttt{fetch\_weather\_data}、摘要解析及 \texttt{ValueError} 路径。
+\end{itemize}
+
+若将 \texttt{Calculator.add} 误写为减法，Mock 测试会失败（期望 10 实际 -10），体现白盒测试发现逻辑错误的能力。
+
+\subsection{结果截图}
+
+请将浏览器打开的 HTML 覆盖率总览页截图，保存到 \texttt{figure/} 目录后编译。建议文件名：
+\begin{itemize}
+    \item \texttt{figure/todo\_coverage.png} — TodoList
+    \item \texttt{figure/data\_processor\_coverage.png} — DataProcessor
+    \item \texttt{figure/weather\_coverage.png} — WeatherService
+\end{itemize}
+
+\begin{figure}[htbp]
+    \centering
+    \safeincludegraphics[width=12cm]{figure/todo_coverage.png}
+    \caption{TodoList 源码覆盖率报告（\texttt{htmlcov\_todo\_source}）}
+    \label{fig:todo-cov}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \safeincludegraphics[width=12cm]{figure/data_processor_coverage.png}
+    \caption{DataProcessor 源码覆盖率报告（\texttt{htmlcov\_source}）}
+    \label{fig:dp-cov}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \safeincludegraphics[width=12cm]{figure/weather_coverage.png}
+    \caption{WeatherService 源码覆盖率报告（\texttt{htmlcov\_weather\_source}）}
+    \label{fig:ws-cov}
+\end{figure}
+
+\section{实验结论及心得体会}
+
+通过本次白盒测试实验，我掌握了 pytest 单元测试、pytest-cov 覆盖率分析以及 pytest-mock 隔离测试的完整流程。
+
+\textbf{白盒测试的优势}在于：能够针对代码内部结构设计用例，通过覆盖率量化测试充分性，并在开发早期发现逻辑错误与未覆盖分支。Mock 测试使单元测试与外部 API 解耦，测试更快、更稳定。
+
+\textbf{可发现的典型问题}包括：运算逻辑错误（如加法写成减法）、边界条件处理缺失（空输入、资源不存在）、异常处理不完整（HTTP 非 200、JSON 格式错误）等。
+
+\textbf{实际应用反思}：可将 pytest 与覆盖率检查集成到 CI/CD 流水线；对核心业务设定覆盖率门槛；对数据库、第三方 API 等外部依赖使用 Mock；在重构时依靠测试保障行为回归。
+
+对比 \texttt{--cov=test\_模块} 与 \texttt{--cov=源码模块} 两种统计方式后，我认识到实验报告应以\textbf{被测源码覆盖率}为主，才能真实反映测试对业务代码的保障程度。
+
+\end{spacing}
+
+\end{document}

@@ -1,0 +1,68 @@
+% 测试用例表格 LaTeX 代码
+% 使用方式：在导言区添加 \usepackage{booktabs,tabularx,array}
+% 文档类建议使用：\documentclass[UTF8]{ctexart} 或 ctexrep
+
+%==============================================================================
+% 表 1：TodoList 测试用例设计（共 15 个）
+%==============================================================================
+\begin{table}[htbp]
+  \centering
+  \caption{TodoList 测试用例设计}
+  \label{tab:todo-list-cases}
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{测试用例} & \textbf{覆盖路径/场景} \\
+    \midrule
+    \texttt{test\_init\_default\_not\_completed} & Todo 默认未完成 \\
+    \texttt{test\_init\_with\_completed\_true} & Todo 初始化为已完成 \\
+    \texttt{test\_mark\_completed} & 标记完成分支 \\
+    \texttt{test\_str\_pending} / \texttt{test\_str\_completed} & \texttt{\_\_str\_\_} 中 Completed/Pending 两个分支 \\
+    \texttt{test\_add\_task\_success} & 正常添加任务 \\
+    \texttt{test\_add\_task\_empty\_name\_raises} & \texttt{if not name} 为真，抛出 \texttt{ValueError} \\
+    \texttt{test\_remove\_task\_success} & 找到任务并删除 \\
+    \texttt{test\_remove\_task\_not\_found\_raises} & 未找到任务，抛出 \texttt{ValueError} \\
+    \texttt{test\_remove\_task\_from\_empty\_list\_raises} & 空列表删除 \\
+    \texttt{test\_mark\_task\_completed\_success} & 找到任务并标记完成 \\
+    \texttt{test\_mark\_task\_completed\_not\_found\_raises} & 标记不存在的任务 \\
+    \texttt{test\_get\_all\_tasks\_empty} & 空列表返回 \\
+    \texttt{test\_get\_all\_tasks\_with\_pending\_and\_completed} & 混合状态列表 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+%==============================================================================
+% 表 2：DataProcessor Mock 测试用例设计（共 2 个）
+%==============================================================================
+\begin{table}[htbp]
+  \centering
+  \caption{DataProcessor Mock 测试用例设计}
+  \label{tab:data-processor-cases}
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{测试用例} & \textbf{Mock 场景} & \textbf{预期结果} \\
+    \midrule
+    \texttt{test\_process\_data\_success} & \texttt{status\_code=200}，json 返回 \texttt{[1,2,3,4]} & \texttt{result == 10}，URL 被正确调用 \\
+    \texttt{test\_process\_data\_failure} & \texttt{status\_code=404} & 抛出 \texttt{ConnectionError} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+%==============================================================================
+% 表 3：WeatherService Mock 测试用例设计（共 5 个）
+%==============================================================================
+\begin{table}[htbp]
+  \centering
+  \caption{WeatherService Mock 测试用例设计}
+  \label{tab:weather-service-cases}
+  \begin{tabular}{llll}
+    \toprule
+    \textbf{测试用例} & \textbf{覆盖方法} & \textbf{Mock 场景} & \textbf{预期结果} \\
+    \midrule
+    \texttt{test\_fetch\_weather\_data\_success} & \texttt{fetch\_weather\_data} & 200 + 正常 JSON & 返回原始 JSON \\
+    \texttt{test\_fetch\_weather\_data\_failure} & \texttt{fetch\_weather\_data} & 404 & \texttt{ConnectionError} \\
+    \texttt{test\_get\_weather\_summary\_success} & \texttt{get\_weather\_summary} & 200 + 含 \texttt{current} 字段 & 返回温度、湿度摘要 \\
+    \texttt{test\_get\_weather\_summary\_failure} & \texttt{get\_weather\_summary} & 404 & \texttt{ConnectionError} \\
+    \texttt{test\_get\_weather\_summary\_invalid\_data\_format} & \texttt{get\_weather\_summary} & 200 + 缺少 \texttt{current} & \texttt{ValueError} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
